@@ -19,7 +19,7 @@ CPI = dict(x.split('=') for x in (
     'apparel=SAA educomm=SAE recreation=SAR').split())
 PCE = dict(x.split('=') for x in (
     'total=DPCER core=DPCCR housing=DHSGR lodging=DACCR foodhome=DTFDR foodaway=DFSER energy=DNRGR newcars=DNMVR '
-    'usedcars=DNPVR health=DHLCR drugs=DPHMR medequip=DTAER transserv=DTRSR carins=DTINR portfolio=DPMIR software=DCPSR').split())
+    'usedcars=DNPVR health=DHLCR drugs=DPHMR medequip=DTAER transserv=DTRSR carins=DTINR portfolio=DPMIR software=DCPSR finance=DFNLR').split())
 TOP = dict(pce_all='DPCERG', pce_core='DPCCRG', pce_core_mkt='DPCXRG', pce_supercore='IA001260')
 WEIGHTS = dict(food_home='Food at home', food_away='Food away from home', shelter='Shelter', energy='Energy',
     vehicles='New and used motor vehicles', newcars='New vehicles', usedcars='Used cars and trucks',
@@ -148,13 +148,13 @@ def brief(rows):
           f"The Fed's goal is 2% on headline PCE. The rate is {e(lo, 2)}–{e(hi, 2)}%, last {'raised' if ch[1] > 0 else 'cut'} "
           f"by {e(abs(ch[1]), 2)} pp in {EN[m(ch[0])]} {ch[0][:4]}.")
     if '2025-10' < lc < '2025-13' or '2026-10' <= lc <= '2027-03':
-        uk += ' Річний CPI ще спотворює пропущений збір цін у жовтні 2025.'
-        en += ' Annual CPI is still distorted by the price collection missed in October 2025.'
+        uk += ' Річний CPI поки трохи неточний: у жовтні 2025 ціни не збирали через зупинку уряду.'
+        en += ' Annual CPI is slightly off for now: no prices were collected in October 2025 because of the government shutdown.'
     return dict(month=lc, uk=uk, en=en)
 
 
 def main():
-    path = DATA / 'monthly.csv'; old = list(csv.DictReader(path.open())); cols = list(old[0]); prev = {r['month']: r for r in old}
+    path = DATA / 'monthly.csv'; old = list(csv.DictReader(path.open())); cols = list(old[0]); cols += [c for c in ('n_finance', 'p_finance') if c not in cols]; prev = {r['month']: r for r in old}
     new, failed = {}, []
     for name, fn in (('BLS', fetch_bls), ('BEA', fetch_bea), ('New York Fed', fetch_rates), ('FHFA', fetch_fhfa)):
         try: new.update(fn()); print('ok  ', name)

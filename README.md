@@ -28,7 +28,7 @@ An interactive report in Ukrainian and English: core CPI, core PCE and the Fed r
 
 ## Джерела та умови
 
-- CPI і ваги кошика: U.S. Bureau of Labor Statistics. Суспільне надбання. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
+- CPI, ваги кошика і профілі витрат (`data/profiles.csv`, Consumer Expenditure Surveys 2025): U.S. Bureau of Labor Statistics. Суспільне надбання. BLS.gov cannot vouch for the data or analyses derived from these data after the data have been retrieved from BLS.gov.
 - PCE: U.S. Bureau of Economic Analysis. Суспільне надбання.
 - EFFR і цільовий діапазон: © Federal Reserve Bank of New York. Content from the New York Fed subject to the Terms of Use at newyorkfed.org. Місячні середні пораховано тут.
 - Ціни на будинки: FHFA House Price Index®. This product uses FHFA data but is neither endorsed nor certified by FHFA.

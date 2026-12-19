@@ -1,8 +1,8 @@
 // Small runtime: loads data/*.csv|json, runs the calculations in calc.js and the drawings in app.js.
 (() => {
-  const FILES = {monthly: 'data/monthly.csv', weights: 'data/weights.csv', vintages: 'data/vintages.csv', brief: 'data/brief.json'};
-  const P = {lang: 'uk', span: '20', thr: '0.5', base: '2020-01', lag: 12, cat: 'shelter', metric: 'price', yr: 100,
-    w_shelter: 36, w_food: 8, w_cafe: 5, w_energy: 6, w_transport: 6, w_medical: 8, w_clothes: 2, w_fun: 5, w_study: 6};
+  const FILES = {monthly: 'data/monthly.csv', weights: 'data/weights.csv', vintages: 'data/vintages.csv', brief: 'data/brief.json', profiles: 'data/profiles.csv'};
+  const P = {lang: 'uk', span: '20', thr: '0.5', base: '2020-01', lag: 0, cat: 'shelter', metric: 'price', yr: 100,
+    w_shelter: 28, w_food: 10, w_cafe: 7, w_energy: 8, w_transport: 9, w_medical: 10, w_clothes: 3, w_fun: 6, w_study: 5, w_goods: 14};
   const raw = {}, calcs = {}, cache = {}, draws = {}, listeners = [];
   let booted = false;
   const none = (status, calc) => ({status, data: calc ? null : []});

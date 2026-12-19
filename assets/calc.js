@@ -106,8 +106,14 @@ dash.calc('gap', {
         medical: r3(c('medical', 'cpi_medical') - e(['health', 'drugs', 'medequip'])),
         transport: r3(c('newcars', 'cpi_newcars') + c('usedcars', 'cpi_usedcars') + c('transserv', 'cpi_transserv') - e(['newcars', 'usedcars', 'transserv', 'carins'])),
         foodaway: r3(-e(['foodaway'])),
-        assets: r3(-e(['portfolio', 'software']))};
-      o.other = r3(o.spread - o.shelter - o.medical - o.transport - o.foodaway - o.assets);
+        finance: r3(-e(['finance'])),
+        software: r3(-e(['software']))};
+      // own price change of each part, %, taken from the index where the part weighs more
+      const r1 = (v) => Math.round(v * 10) / 10, cs = ['newcars', 'usedcars', 'transserv'], em = ['health', 'drugs', 'medequip'];
+      const avg = (ks, w, p) => r1(ks.reduce((s, k) => s + w(k) * r[p(k)], 0) / ks.reduce((s, k) => s + w(k), 0));
+      o.p_shelter = r1(r.cpi_shelter); o.p_foodaway = r1(r.p_foodaway); o.p_finance = r1(r.p_finance); o.p_software = r1(r.p_software);
+      o.p_transport = avg(cs, cw, (k) => 'cpi_' + k); o.p_medical = avg(em, (k) => num(m0['n_' + k]), (k) => 'p_' + k);
+      o.other = r3(o.spread - o.shelter - o.medical - o.transport - o.foodaway - o.finance - o.software);
       return o;
     });
   }
@@ -118,7 +124,7 @@ dash.calc('episodes', {
   title: 'Епізоди широкого спреду · Wide-spread episodes',
   description: 'Періоди, коли |спред| більший за вибраний поріг; перерви до 3 місяців зшиваються, епізоди коротші за 3 місяці пропущено. Внески — середні за епізод. · Runs where |spread| exceeds the chosen threshold; breaks up to 3 months are bridged.',
   fn: (gap) => {
-    const thr = +(dash.params().thr ?? 0.5), out = [], keys = ['shelter', 'medical', 'transport', 'foodaway', 'assets', 'other'];
+    const thr = +(dash.params().thr ?? 0.5), out = [], keys = ['shelter', 'medical', 'transport', 'foodaway', 'finance', 'software', 'other'];
     const idx = (m) => +m.slice(0, 4) * 12 + +m.slice(5);
     let cur = null;
     const push = () => { if (cur && cur.n >= 3) out.push(cur); };
@@ -193,7 +199,7 @@ dash.calc('mine', {
   title: 'Особиста інфляція · Personal inflation',
   description: 'Річні зміни цін статей CPI, зважені на частки з повзунків. · 12-month CPI category changes weighted by the slider shares.',
   fn: (yoy, monthly) => {
-    const K = {shelter: 'cpi_shelter', food: 'cpi_foodhome', cafe: 'cpi_foodaway', energy: 'cpi_energy', transport: 'cpi_transserv', medical: 'cpi_medical', clothes: 'cpi_apparel', fun: 'cpi_recreation', study: 'cpi_educomm'};
+    const K = {shelter: 'cpi_shelter', food: 'cpi_foodhome', cafe: 'cpi_foodaway', energy: 'cpi_energy', transport: 'cpi_transserv', medical: 'cpi_medical', clothes: 'cpi_apparel', fun: 'cpi_recreation', study: 'cpi_educomm', goods: 'cpi_coregoods'};
     const P = dash.params(), w = Object.keys(K).map((k) => Math.max(0, +(P['w_' + k] ?? 0))), t = w.reduce((a, b) => a + b, 0);
     const c = Object.values(K), b0 = monthly.find((r) => r.month === '2020-01'), at = Object.fromEntries(monthly.map((r) => [r.month, r]));
     return yoy.filter((r) => r.cpi_all !== null).map((r) => {
@@ -218,7 +224,7 @@ dash.calc('now', {
     const g = gap.filter((r) => !yoy.find((y) => y.month === r.month).est).pop();
     const same = yoy.filter((r) => r.cpi_core !== null && r.pce_core !== null && !r.est).pop();
     Object.assign(o, {spread: same.spread, spread_m: same.month, spread_cpi: same.cpi_core, spread_pce: same.pce_core, spread_mean: r2(gap.reduce((s, r) => s + r.spread, 0) / gap.length)});
-    ['shelter', 'medical', 'transport', 'foodaway', 'assets', 'other'].forEach((k) => { o['g_' + k] = g[k]; });
+    ['shelter', 'medical', 'transport', 'foodaway', 'finance', 'software', 'other'].forEach((k) => { o['g_' + k] = g[k]; });
     const y = yoy[yoy.length - 1], c = cycles[cycles.length - 1];
     o.real = r2((y.hi + y.lo) / 2 - o.pce_core);
     Object.assign(o, {lo: y.lo, hi: y.hi, rate_m: y.month, phase: c.kind, phase_start: c.start, phase_move: c.move});
@@ -240,7 +246,7 @@ dash.calc('signals', {
       {id: 'split', a: n.cpi_coreserv, b: n.cpi_coregoods, diff: r(n.cpi_coreserv - n.cpi_coregoods)},
       {id: 'rent', a: n.hpi, b: n.cpi_shelter, diff: r(n.hpi - n.cpi_shelter)},
       {id: 'market', a: n.pce_core_mkt, b: n.pce_core, diff: r(n.pce_core_mkt - n.pce_core)},
-      {id: 'head', a: n.pce_all, b: n.pce_core, diff: r(n.pce_all - n.pce_core)},
+      {id: 'head', a: n.cpi_all, b: n.cpi_core, diff: r(n.cpi_all - n.cpi_core)},
       {id: 'real', a: r((n.lo + n.hi) / 2), b: n.pce_core, diff: n.real}
     ];
   }
@@ -256,6 +262,44 @@ dash.calc('revs', {
     return Object.keys(by).sort().reverse().map((m) => {
       const v = by[m].sort((a, b) => (a.vintage < b.vintage ? -1 : 1)), f = v[0], l = v[v.length - 1];
       return {month: m, first: +f.pce_core, first_on: f.vintage, last: +l.pce_core, diff: Math.round((l.pce_core - f.pce_core) * 100) / 100, n: v.length};
+    });
+  }
+});
+
+dash.calc('drivers', {
+  inputs: ['gap'],
+  title: 'Хто тягне різницю зараз · What drives the gap now',
+  description: 'Середній внесок кожної статті в різницю CPI − PCE за останні 12 місяців, п.п. · Average contribution to the CPI − PCE gap over the last 12 months, pp.',
+  fn: (gap) => {
+    const rs = gap.slice(-12);
+    return ['spread', 'shelter', 'medical', 'transport', 'foodaway', 'finance', 'software', 'other'].map((k) => ({part: k, avg: Math.round(rs.reduce((s, r) => s + r[k], 0) / rs.length * 100) / 100}));
+  }
+});
+
+dash.calc('feel', {
+  inputs: ['yoy', 'basket', 'weights'],
+  title: 'Загальна й базова інфляція · Headline and core inflation',
+  description: 'Загальний CPI, базовий CPI і різниця між ними, п.п. Частина енергії = її частка рік тому × (зміна її ціни − базова інфляція); решта — їжа. · All-items CPI, core CPI and the gap; energy part = its share a year ago × (its price change − core), the rest is food.',
+  fn: (yoy, basket, weights) => {
+    const B = Object.fromEntries(basket.map((r) => [r.month, r])), w05 = +weights.find((r) => r.year === '2005').energy, r2 = (v) => Math.round(v * 100) / 100;
+    return yoy.filter((r) => r.cpi_all !== null && r.cpi_core !== null).map((r) => {
+      const y = +r.month.slice(0, 4) - 1, b = B[y + r.month.slice(4)] || null, w = b && b.c_energy !== null ? b.c_energy : b ? B[y + '-09'].c_energy : w05;
+      const gap = r.cpi_all - r.cpi_core, en = w / 100 * (r.cpi_energy - r.cpi_core);
+      return {month: r.month, all: r.cpi_all, core: r.cpi_core, gap: r2(gap), energy: r2(en), food: r2(gap - en), p_food: r.cpi_foodhome, p_energy: r.cpi_energy};
+    });
+  }
+});
+
+dash.calc('level', {
+  inputs: ['monthly'],
+  title: 'Скільки коштує те, що у січні 2020 коштувало $100 · What cost $100 in January 2020',
+  description: 'Індекси CPI, перераховані так, що січень 2020 = 100. · CPI indexes rebased to January 2020 = 100.',
+  fn: (monthly) => {
+    const b = monthly.find((r) => r.month === '2020-01'), K = {all: 'cpi_all', food: 'cpi_foodhome', gas: 'cpi_gasoline'};
+    return monthly.filter((r) => r.month >= '2019-01' && r.cpi_gasoline !== null && r.cpi_gasoline !== '').map((r) => {
+      const o = {month: r.month};
+      Object.keys(K).forEach((k) => { const v = r[K[k]]; o[k] = v === null || v === '' ? null : Math.round(v / b[K[k]] * 1000) / 10; });
+      return o;
     });
   }
 });
