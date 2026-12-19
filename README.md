@@ -4,16 +4,6 @@
 
 An interactive report in Ukrainian and English: core CPI, core PCE and the Fed rate over 20 years. GitHub Actions refreshes it on the 2nd of each month; no API keys needed.
 
-## Запуск
-
-1. Створіть публічний репозиторій і завантажте сюди всі файли, разом із текою `.github`.
-2. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-3. **Actions → Update data and publish → Run workflow.** Перший запуск оновить дані й опублікує сторінку.
-
-Якщо крок «Commit new data» впаде з помилкою доступу: Settings → Actions → General → Workflow permissions → Read and write permissions.
-
-Локально: `python -m http.server`, потім відкрийте `http://localhost:8000`. Оновити дані вручну: `python scripts/update.py`.
-
 ## Що де лежить
 
 | Шлях | Що це |
